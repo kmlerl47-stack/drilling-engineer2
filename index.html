@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.svg" type="image/svg+xml" />
+  <title>DRILLING ENGINEER</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eff6ff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent: #2563eb;
+      --ok: #0f766e;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface);
+      border-bottom: 2px solid var(--primary);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; color: var(--primary); letter-spacing: 0.4px; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .disclaimer {
+      background: var(--surface-alt); border: 1px solid #93c5fd; border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #1e3a8a; margin-bottom: 14px;
+    }
+    .grid-modules {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    .mod-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 12px; text-align: left; cursor: pointer; transition: 0.15s;
+    }
+    .mod-card.active, .mod-card:hover { border-color: var(--primary); background: var(--surface-alt); }
+    .mod-card strong { display: block; color: var(--primary); font-size: 13px; margin-bottom: 4px; }
+    .mod-card span { font-size: 11px; color: var(--muted); }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select {
+      height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--text); font-size: 15px; font-weight: 600;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+    .btn {
+      height: 44px; padding: 0 16px; border-radius: 10px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .result-box {
+      background: var(--surface-alt); border: 1.5px solid #93c5fd; border-radius: 12px; padding: 14px; margin-top: 12px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+    .kpi { background: #fff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px; }
+    .kpi small { color: var(--muted); font-size: 11px; display: block; }
+    .kpi strong { color: var(--primary); font-size: 17px; }
+    .formula {
+      background: #fff; border-left: 3px solid var(--accent); padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #0f172a;
+      border-radius: 6px; margin-top: 8px; white-space: pre-wrap;
+    }
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    .alert-err { background: #fef2f2; color: var(--err); border: 1px solid #fecaca; }
+    .alert-ok { background: #f0fdf4; color: var(--ok); border: 1px solid #bbf7d0; }
+    .hist-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; background: #fff;
+    }
+    @media print {
+      header, .grid-modules, .actions, .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">DE</div>
+      <div>
+        <h1>DRILLING ENGINEER</h1>
+        <small>Beyaz & Mavi Tema • Offline PWA / APK Hazır</small>
+      </div>
+    </div>
+    <button class="btn btn-outline no-print" onclick="window.print()">PDF / Yazdır</button>
+  </header>
+
+  <div class="container">
+    <div class="disclaimer">
+      <strong>Mühendislik Notu:</strong> Bu uygulama yardımcı hesaplama aracıdır; onaylı kuyu programları, saha prosedürleri ve well control talimatlarının yerine geçmez. Hidrostatik basınçta <strong>TVD</strong> kullanılır.
+    </div>
+
+    <div class="grid-modules" id="moduleCards"></div>
+
+    <div class="panel" id="workspace"></div>
+
+    <div class="panel no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Yerel Hesaplama Geçmişi</h2>
+        <button class="btn btn-outline" onclick="clearHistory()">Geçmişi Temizle</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const Engine = {
+      parseNum(v) {
+        if (typeof v === 'number') return v;
+        const n = parseFloat(String(v ?? '').trim().replace(',', '.'));
+        return Number.isFinite(n) ? n : NaN;
+      },
+      ftToM: 0.3048,
+      mToFt: 1 / 0.3048,
+      bblToM3: 0.158987294928,
+      m3ToBbl: 1 / 0.158987294928,
+      sgToPpg: 8.345404,
+      capBblPerFt(idIn) { return (idIn * idIn) / 1029.4; },
+      annCapBblPerFt(odIn, idIn) { return ((odIn * odIn) - (idIn * idIn)) / 1029.4; },
+      hydroPsi(mwPpg, tvdFt) { return 0.052 * mwPpg * tvdFt; },
+      emwPpg(pPsi, tvdFt) { return pPsi / (0.052 * tvdFt); },
+      pumpOutputBblPerStk(type, linerIn, strokeIn, effPct) {
+        const eff = effPct / 100;
+        const d2 = linerIn * linerIn;
+        if (type === 'triplex') {
+          return (3 * (Math.PI / 4) * d2 * strokeIn / 231) * eff;
+        }
+        return ((Math.PI / 4) * d2 * strokeIn * 2 / 231) * eff;
+      }
+    };
+
+    const MODULES = [
+      { id: 'volume', title: '1. Hacim & Tally', sub: 'İç, Anulus, BHA' },
+      { id: 'cement', title: '2. Çimentolama', sub: 'Çoklu Casing & Aşama' },
+      { id: 'pressure', title: '3. Basınç', sub: 'Hidrostatik, EMW, MAASP' },
+      { id: 'wellctrl', title: '4. Kuyu Kontrol', sub: 'IWCF Kill Sheet' },
+      { id: 'pump', title: '5. Pompa & Sirk.', sub: 'Output, Strokes, BU' },
+      { id: 'density', title: '6. Yoğunluk', sub: 'PPG, SG, kg/m³' },
+      { id: 'units', title: '7. Birim Dönüşüm', sub: 'Çift Yönlü' }
+    ];
+
+    let activeMod = 'volume';
+    let lastResultText = '';
+
+    function renderCards() {
+      const el = document.getElementById('moduleCards');
+      el.innerHTML = MODULES.map(m => `
+        <button class="mod-card ${m.id === activeMod ? 'active' : ''}" onclick="selectMod('${m.id}')">
+          <strong>${m.title}</strong>
+          <span>${m.sub}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMod(id) {
+      activeMod = id;
+      renderCards();
+      renderWorkspace();
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById('workspace');
+      if (activeMod === 'volume') {
+        ws.innerHTML = `
+          <h2>Modül 1: Hacim & Anulus Hesaplama</h2>
+          <div class="row">
+            <label>Tip
+              <select id="vType">
+                <option value="ann">Anulus Hacmi (Dış OD > İç OD)</option>
+                <option value="pipe">Boru İç Hacmi (ID)</option>
+              </select>
+            </label>
+            <label>Dış Çap / OD (inch) <input id="vOD" value="8.5" /></label>
+            <label>İç Çap / ID (inch) <input id="vID" value="5.0" /></label>
+            <label>Uzunluk (m) <input id="vLen" value="1200" /></label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calcVolume()">Hesapla</button>
+            <button class="btn btn-outline" onclick="copyResult()">Sonucu Kopyala</button>
+            <button class="btn btn-outline" onclick="saveCurrent('Hacim')">Geçmişe Kaydet</button>
+          </div>
+          <div id="resArea"></div>`;
+      } else if (activeMod === 'cement') {
+        ws.innerHTML = `
+          <h2>Modül 2: Çimentolama Hesabı</h2>
+          <div class="row">
+            <label>Kuyu / Casing Açıklık Çapı (in) <input id="cHole" value="12.25" /></label>
+            <label>Casing Dış Çapı OD (in) <input id="cOD" value="9.625" /></label>
+            <label>Casing İç Çapı ID (in) <input id="cID" value="8.681" /></label>
+            <label>Çimento Aralığı (m) <input id="cLen" value="850" /></label>
+            <label>Excess (%) <input id="cExc" value="30" /></label>
+            <label>Slurry Yield (ft³/sk) <input id="cYield" value="1.18" /></label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calcCement()">Hesapla</button>
+            <button class="btn btn-outline" onclick="copyResult()">Sonucu Kopyala</button>
+            <button class="btn btn-outline" onclick="saveCurrent('Çimentolama')">Geçmişe Kaydet</button>
+          </div>
+          <div id="resArea"></div>`;
+      } else if (activeMod === 'pressure') {
+        ws.innerHTML = `
+          <h2>Modül 3: Basınç Hesaplamaları</h2>
+          <div class="row">
+            <label>Çamur Yoğunluğu (ppg) <input id="pMw" value="11.5" /></label>
+            <label>TVD (m) <input id="pTvd" value="3200" /></label>
+            <label>Kısıtlı / Formasyon Yoğunluğu EMW (ppg) <input id="pFit" value="15.2" /></label>
+            <label>Yüzey Basıncı / SIDPP (psi) <input id="pSidpp" value="250" /></label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calcPressure()">Hesapla</button>
+            <button class="btn btn-outline" onclick="copyResult()">Sonucu Kopyala</button>
+            <button class="btn btn-outline" onclick="saveCurrent('Basınç')">Geçmişe Kaydet</button>
+          </div>
+          <div id="resArea"></div>`;
+      } else if (activeMod === 'wellctrl') {
+        ws.innerHTML = `
+          <h2>Modül 4: Kuyu Kontrolü (IWCF Kill Sheet)</h2>
+          <div class="row">
+            <label>Mevcut MW (ppg) <input id="wMw" value="10.4" /></label>
+            <label>TVD (ft) <input id="wTvd" value="10500" /></label>
+            <label>SIDPP (psi) <input id="wSidpp" value="420" /></label>
+            <label>SICP (psi) <input id="wSicp" value="560" /></label>
+            <label>SCR Basıncı (psi) <input id="wScr" value="680" /></label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calcWellCtrl()">Hesapla</button>
+            <button class="btn btn-outline" onclick="copyResult()">Sonucu Kopyala</button>
+            <button class="btn btn-outline" onclick="saveCurrent('Kuyu Kontrol')">Geçmişe Kaydet</button>
+          </div>
+          <div id="resArea"></div>`;
+      } else if (activeMod === 'pump') {
+        ws.innerHTML = `
+          <h2>Modül 5: Pompa & Sirkülasyon</h2>
+          <div class="row">
+            <label>Pompa Tipi
+              <select id="pmType">
+                <option value="triplex">Triplex</option>
+                <option value="duplex">Duplex</option>
+              </select>
+            </label>
+            <label>Liner Çapı (in) <input id="pmLiner" value="6.0" /></label>
+            <label>Stroke Uzunluğu (in) <input id="pmStroke" value="12.0" /></label>
+            <label>Verim (%) <input id="pmEff" value="95" /></label>
+            <label>SPM <input id="pmSpm" value="65" /></label>
+            <label>Kuyu Hacmi (bbl) <input id="pmVol" value="420" /></label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calcPump()">Hesapla</button>
+            <button class="btn btn-outline" onclick="copyResult()">Sonucu Kopyala</button>
+            <button class="btn btn-outline" onclick="saveCurrent('Pompa')">Geçmişe Kaydet</button>
+          </div>
+          <div id="resArea"></div>`;
+      } else if (activeMod === 'density') {
+        ws.innerHTML = `
+          <h2>Modül 6: Yoğunluk Dönüşümü</h2>
+          <div class="row">
+            <label>Değer <input id="dVal" value="1.45" /></label>
+            <label>Birim
+              <select id="dUnit">
+                <option value="sg">SG</option>
+                <option value="ppg">PPG</option>
+                <option value="kgm3">kg/m³</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calcDensity()">Dönüştür</button>
+          </div>
+          <div id="resArea"></div>`;
+      } else {
+        ws.innerHTML = `
+          <h2>Modül 7: Uzunluk & Basınç Dönüşümü</h2>
+          <div class="row">
+            <label>Metre (m) <input id="uM" value="1000" /></label>
+            <label>Basınç (psi) <input id="uPsi" value="3000" /></label>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calcUnits()">Dönüştür</button>
+          </div>
+          <div id="resArea"></div>`;
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('resArea').innerHTML = `<div class="alert alert-err">${msg}</div>`;
+    }
+
+    function showResult(title, kpis, formula) {
+      lastResultText = `${title}
+` + kpis.map(k => `${k.label}: ${k.val}`).join(' | ') + `
+Formül: ${formula}`;
+      document.getElementById('resArea').innerHTML = `
+        <div class="result-box">
+          <strong>${title}</strong>
+          <div class="kpi-grid">${kpis.map(k => `<div class="kpi"><small>${k.label}</small><strong>${k.val}</strong></div>`).join('')}</div>
+          <div class="formula">${formula}</div>
+        </div>`;
+    }
+
+    function calcVolume() {
+      const type = document.getElementById('vType').value;
+      const od = Engine.parseNum(document.getElementById('vOD').value);
+      const id = Engine.parseNum(document.getElementById('vID').value);
+      const lenM = Engine.parseNum(document.getElementById('vLen').value);
+      if ([od, id, lenM].some(x => !(x > 0))) return showError('Geçerli pozitif sayısal değerler girin.');
+      const lenFt = lenM * Engine.mToFt;
+      if (type === 'ann') {
+        if (od <= id) return showError('Anulus hacminde dış çap (OD), iç çaptan (ID) büyük olmalıdır.');
+        const cap = Engine.annCapBblPerFt(od, id);
+        const bbl = cap * lenFt;
+        showResult('Anulus Hacmi', [
+          { label: 'Hacim (bbl)', val: bbl.toFixed(2) },
+          { label: 'Hacim (m³)', val: (bbl * Engine.bblToM3).toFixed(2) },
+          { label: 'Kapasite (bbl/m)', val: (cap * Engine.mToFt).toFixed(4) }
+        ], 'Cap (bbl/ft) = (OD² - ID²) / 1029.4 ; Vol = Cap × L(ft)');
+      } else {
+        const cap = Engine.capBblPerFt(id);
+        const bbl = cap * lenFt;
+        showResult('Boru İç Hacmi', [
+          { label: 'Hacim (bbl)', val: bbl.toFixed(2) },
+          { label: 'Hacim (m³)', val: (bbl * Engine.bblToM3).toFixed(2) },
+          { label: 'Kapasite (bbl/m)', val: (cap * Engine.mToFt).toFixed(4) }
+        ], 'Cap (bbl/ft) = ID² / 1029.4 ; Vol = Cap × L(ft)');
+      }
+    }
+
+    function calcCement() {
+      const hole = Engine.parseNum(document.getElementById('cHole').value);
+      const od = Engine.parseNum(document.getElementById('cOD').value);
+      const id = Engine.parseNum(document.getElementById('cID').value);
+      const lenM = Engine.parseNum(document.getElementById('cLen').value);
+      const exc = Engine.parseNum(document.getElementById('cExc').value);
+      const yld = Engine.parseNum(document.getElementById('cYield').value);
+      if ([hole, od, id, lenM, yld].some(x => !(x > 0)) || hole <= od || exc < 0) {
+        return showError('Çap ve çimentolama parametrelerini kontrol edin (Hole > OD).');
+      }
+      const baseBbl = Engine.annCapBblPerFt(hole, od) * (lenM * Engine.mToFt);
+      const totalBbl = baseBbl * (1 + exc / 100);
+      const sacks = (totalBbl * 5.614583) / yld;
+      showResult('Çimentolama Özeti', [
+        { label: 'Baz Slurry (bbl)', val: baseBbl.toFixed(2) },
+        { label: 'Excess Dahil (bbl)', val: totalBbl.toFixed(2) },
+        { label: 'Gerekli Torba (sk)', val: Math.ceil(sacks) }
+      ], 'Slurry = ((D_hole² - OD²) / 1029.4) × L(ft) × (1 + Excess)');
+    }
+
+    function calcPressure() {
+      const mw = Engine.parseNum(document.getElementById('pMw').value);
+      const tvdM = Engine.parseNum(document.getElementById('pTvd').value);
+      const fit = Engine.parseNum(document.getElementById('pFit').value);
+      const sidpp = Engine.parseNum(document.getElementById('pSidpp').value);
+      if ([mw, tvdM, fit].some(x => !(x > 0)) || sidpp < 0) return showError('Geçerli basınç/TVD değerleri girin.');
+      const tvdFt = tvdM * Engine.mToFt;
+      const hp = Engine.hydroPsi(mw, tvdFt);
+      const fp = hp + sidpp;
+      const emw = Engine.emwPpg(fp, tvdFt);
+      const maasp = (fit - mw) * 0.052 * tvdFt;
+      showResult('Basınç Sonuçları', [
+        { label: 'Hidrostatik (psi)', val: hp.toFixed(1) },
+        { label: 'Formasyon EMW (ppg)', val: emw.toFixed(2) },
+        { label: 'MAASP (psi)', val: maasp.toFixed(1) }
+      ], 'HP = 0.052 × MW × TVD(ft) ; MAASP = (EMW_fit - MW) × 0.052 × TVD(ft)');
+    }
+
+    function calcWellCtrl() {
+      const mw = Engine.parseNum(document.getElementById('wMw').value);
+      const tvd = Engine.parseNum(document.getElementById('wTvd').value);
+      const sidpp = Engine.parseNum(document.getElementById('wSidpp').value);
+      const sicp = Engine.parseNum(document.getElementById('wSicp').value);
+      const scr = Engine.parseNum(document.getElementById('wScr').value);
+      if ([mw, tvd].some(x => !(x > 0)) || [sidpp, sicp, scr].some(x => !(x >= 0))) {
+        return showError('Kill sheet değerlerini kontrol edin.');
+      }
+      const kmw = mw + sidpp / (0.052 * tvd);
+      const icp = scr + sidpp;
+      const fcp = scr * (kmw / mw);
+      showResult('IWCF Kill Sheet', [
+        { label: 'KMW (ppg)', val: kmw.toFixed(2) },
+        { label: 'ICP (psi)', val: icp.toFixed(0) },
+        { label: 'FCP (psi)', val: fcp.toFixed(0) }
+      ], 'KMW = MW + SIDPP/(0.052×TVD) ; ICP = SCR + SIDPP ; FCP = SCR × (KMW/MW)');
+    }
+
+    function calcPump() {
+      const type = document.getElementById('pmType').value;
+      const liner = Engine.parseNum(document.getElementById('pmLiner').value);
+      const stroke = Engine.parseNum(document.getElementById('pmStroke').value);
+      const eff = Engine.parseNum(document.getElementById('pmEff').value);
+      const spm = Engine.parseNum(document.getElementById('pmSpm').value);
+      const vol = Engine.parseNum(document.getElementById('pmVol').value);
+      if ([liner, stroke, eff, spm, vol].some(x => !(x > 0))) return showError('Pompa parametrelerini kontrol edin.');
+      const out = Engine.pumpOutputBblPerStk(type, liner, stroke, eff);
+      const flow = out * spm;
+      const strokes = vol / out;
+      const mins = strokes / spm;
+      showResult('Pompa & Sirkülasyon', [
+        { label: 'Output (bbl/stk)', val: out.toFixed(4) },
+        { label: 'Debi (bbl/dk)', val: flow.toFixed(2) },
+        { label: 'Süre (dk)', val: mins.toFixed(1) }
+      ], 'Q = Output × SPM × Eff ; Strokes = Vol / Output');
+    }
+
+    function calcDensity() {
+      const val = Engine.parseNum(document.getElementById('dVal').value);
+      const unit = document.getElementById('dUnit').value;
+      if (!(val > 0)) return showError('Pozitif yoğunluk girin.');
+      let sg = val;
+      if (unit === 'ppg') sg = val / Engine.sgToPpg;
+      if (unit === 'kgm3') sg = val / 1000;
+      const ppg = sg * Engine.sgToPpg;
+      const kgm3 = sg * 1000;
+      showResult('Yoğunluk Dönüşümü', [
+        { label: 'SG', val: sg.toFixed(3) },
+        { label: 'PPG', val: ppg.toFixed(2) },
+        { label: 'kg/m³', val: kgm3.toFixed(1) }
+      ], 'SG = PPG / 8.3454 ; kg/m³ = SG × 1000');
+    }
+
+    function calcUnits() {
+      const m = Engine.parseNum(document.getElementById('uM').value);
+      const psi = Engine.parseNum(document.getElementById('uPsi').value);
+      if (!(m >= 0) || !(psi >= 0)) return showError('Geçerli değer girin.');
+      showResult('Birim Dönüşümü', [
+        { label: 'Feet (ft)', val: (m * Engine.mToFt).toFixed(2) },
+        { label: 'Bar', val: (psi * 0.06894757).toFixed(2) },
+        { label: 'kPa', val: (psi * 6.894757).toFixed(1) }
+      ], 'ft = m / 0.3048 ; bar = psi × 0.06894757');
+    }
+
+    function copyResult() {
+      if (!lastResultText) return;
+      navigator.clipboard?.writeText(lastResultText);
+    }
+
+    function saveCurrent(tag) {
+      if (!lastResultText) return;
+      const list = JSON.parse(localStorage.getItem('de_hist') || '[]');
+      list.unshift({ tag, text: lastResultText, time: new Date().toLocaleString('tr-TR') });
+      localStorage.setItem('de_hist', JSON.stringify(list.slice(0, 30)));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('de_hist');
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem('de_hist') || '[]');
+      const el = document.getElementById('historyList');
+      if (!list.length) {
+        el.innerHTML = '<small style="color:var(--muted)">Henüz kayıtlı hesaplama yok.</small>';
+        return;
+      }
+      el.innerHTML = list.map(i => `
+        <div class="hist-item">
+          <div><strong>${i.tag}</strong> • <small style="color:var(--muted)">${i.time}</small><div style="font-size:12px;">${i.text}</div></div>
+        </div>
+      `).join('');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    renderCards();
+    renderWorkspace();
+    renderHistory();
+  </script>
+</body>
+</html>
